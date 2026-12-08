@@ -1,5 +1,5 @@
 diff --git a/tests/test_defaults.py b/tests/test_defaults.py
-index 49f0ac6..d7c1d80 100644
+index 49f0ac6..7f6f2b7 100644
 --- a/tests/test_defaults.py
 +++ b/tests/test_defaults.py
 @@ -1,8 +1,11 @@
@@ -168,6 +168,27 @@ index 49f0ac6..d7c1d80 100644
  def test_lookup_default_override_respected(runner):
      """A subclass override of ``lookup_default()`` should be called by Click
      internals, not bypassed by a private method.
+@@ -411,3 +561,20 @@ def test_unset_in_default_map(runner):
+     result = runner.invoke(cli, [])
+     assert result.exit_code == 0
+     assert result.output.strip() == "port=8000"
++
++
++def test_parameter_source_restored_when_same_name_option_loses(runner):
++    """Supplementary (swe-task-bench): when a later option with the same
++    parameter name wins by supplying an environment value, the source must be
++    ENVIRONMENT, not the provisional DEFAULT set early during conversion."""
++
++    @click.command()
++    @click.option("--old-path", "path", envvar="OLD_PATH_X")
++    @click.option("--path", "path", default="/etc/x")
++    @click.pass_context
++    def cli(ctx, path):
++        click.echo(ctx.get_parameter_source("path").name)
++
++    result = runner.invoke(cli, [], env={"OLD_PATH_X": "/tmp/y"})
++    assert result.exit_code == 0, result.output
++    assert result.output.strip() == "ENVIRONMENT"
 diff --git a/tests/test_options.py b/tests/test_options.py
 index 25e649d..44cb58f 100644
 --- a/tests/test_options.py

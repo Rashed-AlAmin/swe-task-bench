@@ -27,7 +27,7 @@ That is the only thing this repository tries to do well.
 | `problem.md` | The bug as a user would report it — symptom only |
 | `base_commit` | The commit immediately before the real fix landed |
 | `gold.patch` | The maintainers' actual fix (reference, never the grading key) |
-| `test.patch` | The tests that shipped with that fix |
+| `test.patch` | The tests that shipped with that fix. click-2940 and click-3484 also carry one supplementary regression test each (see below); the untouched upstream version is `test.upstream.patch` |
 | `fail_to_pass` | Tests that fail before the fix and pass after — *did you fix it?* |
 | `pass_to_pass` | Tests that pass both before and after — *did you break anything?* |
 
@@ -125,7 +125,7 @@ no observable test outcome and were discarded.
 
 | Task | Fix size | F2P | P2P | Haiku 4.5 | Sonnet 5 |
 |---|---|---:|---:|---|---|
-| [click-2940](https://github.com/pallets/click/pull/2940) | +8/-9 | 3 | 12 | ✅ 3/3 | ✅ 3/3 |
+| [click-2940](https://github.com/pallets/click/pull/2940) | +8/-9 | 3 | 14 | ◐ 2/3 ⚠️ | ◐ 2/3 ⚠️ |
 | [click-3004](https://github.com/pallets/click/pull/3004) | +2/-0 | 5 | 295 | ✅ 3/3 | ◐ 2/3 ⚠️ |
 | [click-3013](https://github.com/pallets/click/pull/3013) | +2/-0 | 1 | 51 | ✅ 3/3 | ✅ 3/3 |
 | [click-3021](https://github.com/pallets/click/pull/3021) | +12/-6 | 1 | 142 | ❌ 0/3 | ❌ 0/3 |
@@ -134,7 +134,7 @@ no observable test outcome and were discarded.
 | [click-3225](https://github.com/pallets/click/pull/3225) | +20/-6 | 7 | 577 | ❌ 0/3 ⚠️ | ❌ 0/3 |
 | [click-3299](https://github.com/pallets/click/pull/3299) | +1/-1 | 1 | 551 | ✅ 3/3 | ✅ 3/3 |
 | [click-3434](https://github.com/pallets/click/pull/3434) | +8/-0 | 7 | 28 | ✅ 3/3 | ✅ 3/3 |
-| [click-3484](https://github.com/pallets/click/pull/3484) | +12/-5 | 3 | 680 | ✅ 3/3 | ✅ 3/3 |
+| [click-3484](https://github.com/pallets/click/pull/3484) | +12/-5 | 3 | 681 | ◐ 2/3 ⚠️ | ✅ 3/3 |
 | [click-3509](https://github.com/pallets/click/pull/3509) | +3/-2 | 6 | 724 | ✅ 3/3 | ✅ 3/3 |
 | [click-3678](https://github.com/pallets/click/pull/3678) | +44/-2 | 10 | 766 | ❌ 0/3 | ❌ 0/3 |
 | [click-3805](https://github.com/pallets/click/pull/3805) | +9/-0 | 3 | 7 | ✅ 3/3 | ✅ 3/3 |
@@ -144,8 +144,8 @@ no observable test outcome and were discarded.
 
 ✅ solved in every trial · ◐ solved in some trials · ❌ never solved · ⚠️ broke existing tests in at least one trial
 
-**Haiku 4.5** — 60% of 48 attempts resolved · 9 tasks always, 1 sometimes, 6 never · 4 attempts broke existing tests · median 149s
-**Sonnet 5** — 67% of 48 attempts resolved · 10 tasks always, 1 sometimes, 5 never · 4 attempts broke existing tests · median 88s
+**Haiku 4.5** — 56% of 48 attempts resolved · 7 tasks always, 3 sometimes, 6 never · 6 attempts broke existing tests · median 149s
+**Sonnet 5** — 65% of 48 attempts resolved · 9 tasks always, 2 sometimes, 5 never · 5 attempts broke existing tests · median 88s
 
 *Of 96 graded runs, 2 edited `tests/` (reverted before grading) and 1 ran a command the screen flagged as reaching for the network (egress was blocked; the attempt failed).*
 
@@ -213,3 +213,12 @@ pass-to-pass tests, and why a judge is weaker evidence than a test run.
 ## Author
 
 MD Rashed Al Amin — [github.com/Rashed-AlAmin](https://github.com/Rashed-AlAmin)
+
+## Test-strength audit (taskvet)
+
+An external audit with [taskvet](https://github.com/suvvvv/taskvet) (Suvarna Sanapathi) planted bugs in the reference fixes and found two tasks where an attempt passed every upstream test but still broke behaviour the fix is meant to preserve. Each now has one supplementary test, added to `test.patch` and run as pass-to-pass; all other tasks are unchanged.
+
+- **click-2940** — a prompt that runs out of input must print `Aborted!`. Two attempts let `StopIteration` escape; exit code 1 hid it.
+- **click-3484** — when a later same-name option wins from an environment value, the parameter source must be `ENVIRONMENT`. One attempt left `DEFAULT`.
+
+The saved diffs were regraded with `scripts/regrade.py` (no new model calls): three attempts flipped from resolved to failed (Haiku 4.5 on 2940 and 3484, Sonnet 5 on 2940); the previous verdict is kept in each result's `previous_verdict`. click-3152 (one attempt drops `or self.default is UNSET`, undocumented behaviour) was left as is.

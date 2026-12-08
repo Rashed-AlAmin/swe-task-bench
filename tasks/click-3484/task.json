@@ -54,6 +54,7 @@
     "tests/test_defaults.py::test_multiple_flag_default",
     "tests/test_defaults.py::test_nargs_plus_multiple",
     "tests/test_defaults.py::test_parameter_source_on_parse_result_bypass",
+    "tests/test_defaults.py::test_parameter_source_restored_when_same_name_option_loses",
     "tests/test_defaults.py::test_shared_param_prefers_first_default",
     "tests/test_defaults.py::test_unset_in_default_map",
     "tests/test_options.py::test_aliases_for_flags",
@@ -699,5 +700,5 @@
   ],
   "broken_after_gold": [],
   "n_f2p": 3,
-  "n_p2p": 680
+  "n_p2p": 681
 }

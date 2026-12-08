@@ -1,5 +1,5 @@
 diff --git a/tests/test_chain.py b/tests/test_chain.py
-index ba11b7e..702eaaa 100644
+index ba11b7e..60f15db 100644
 --- a/tests/test_chain.py
 +++ b/tests/test_chain.py
 @@ -163,8 +163,8 @@ def test_pipeline(runner, args, input, expect):
@@ -13,3 +13,23 @@ index ba11b7e..702eaaa 100644
  
  
  def test_args_and_chain(runner):
+@@ -243,3 +243,19 @@ def test_group_chaining(runner):
+     result = runner.invoke(cli, ["l1a", "l2a", "l1b"])
+     assert not result.exception
+     assert result.output.splitlines() == ["cli=", "l1a=", "l2a=", "l1b="]
++
++
++@pytest.mark.parametrize("hide_input", [False, True])
++def test_prompt_eof_aborts(runner, hide_input):
++    """Supplementary (swe-task-bench): a prompt that runs out of input must
++    abort, not leak ``StopIteration``. Exit code 1 alone cannot tell the two
++    apart, so assert the ``Aborted!`` message."""
++
++    @click.command()
++    def cli():
++        click.prompt("Name", hide_input=hide_input)
++
++    result = runner.invoke(cli, [], input="")
++    assert result.exit_code == 1
++    assert "Aborted!" in result.output
++    assert not isinstance(result.exception, StopIteration)

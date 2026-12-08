@@ -26,9 +26,11 @@
     "tests/test_chain.py::test_chaining_with_options",
     "tests/test_chain.py::test_group_arg_behavior",
     "tests/test_chain.py::test_no_command_result_callback[False-1]",
-    "tests/test_chain.py::test_no_command_result_callback[True-[]]"
+    "tests/test_chain.py::test_no_command_result_callback[True-[]]",
+    "tests/test_chain.py::test_prompt_eof_aborts[False]",
+    "tests/test_chain.py::test_prompt_eof_aborts[True]"
   ],
   "broken_after_gold": [],
   "n_f2p": 3,
-  "n_p2p": 12
+  "n_p2p": 14
 }
