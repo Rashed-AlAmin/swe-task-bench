@@ -1,9 +1,9 @@
 diff --git a/tests/test_abort_interrupt.py b/tests/test_abort_interrupt.py
 new file mode 100644
-index 0000000..83a8fed
+index 0000000..cfdcbb8
 --- /dev/null
 +++ b/tests/test_abort_interrupt.py
-@@ -0,0 +1,179 @@
+@@ -0,0 +1,227 @@
 +"""A second Ctrl-C while ``Command.main()`` reported an abort or an error used
 +to escape as an unhandled traceback: the message and the exit both ran in
 +``except`` clauses, outside every ``try`` that caught ``KeyboardInterrupt``.
@@ -183,3 +183,51 @@ index 0000000..83a8fed
 +
 +    assert _exit_code(cli, RecordingStderr(), monkeypatch) == 0
 +    assert codes == [0, 0]
++
++
++def test_exit_code_returned_without_standalone_mode():
++    """Supplementary (swe-task-bench): without standalone mode an explicit
++    ``ctx.exit(n)`` hands ``n`` back to the caller instead of exiting."""
++
++    @click.command()
++    @click.pass_context
++    def cli(ctx):
++        ctx.exit(3)
++
++    assert cli.main(args=[], standalone_mode=False) == 3
++
++
++def test_broken_pipe_is_swallowed(monkeypatch):
++    """Supplementary (swe-task-bench): ``EPIPE`` (reader closed the pipe)
++    ends the command with exit code 1 and no traceback."""
++    import errno
++
++    monkeypatch.setattr(sys, "stdout", sys.stdout)
++    monkeypatch.setattr(sys, "stderr", sys.stderr)
++
++    @click.command()
++    def cli():
++        raise OSError(errno.EPIPE, "Broken pipe")
++
++    with pytest.raises(SystemExit) as excinfo:
++        cli.main(args=[], prog_name="cli")
++
++    assert excinfo.value.code == 1
++    # Later flushes at interpreter exit must not raise EPIPE again.
++    assert type(sys.stdout).__name__ == "_PacifyFlushWrapper"
++    assert type(sys.stderr).__name__ == "_PacifyFlushWrapper"
++
++
++def test_other_oserror_is_not_swallowed():
++    """Supplementary (swe-task-bench): only ``EPIPE`` is swallowed. Other
++    ``OSError`` values still reach the caller."""
++    import errno
++
++    @click.command()
++    def cli():
++        raise OSError(errno.ENOENT, "No such file")
++
++    with pytest.raises(OSError) as excinfo:
++        cli.main(args=[], prog_name="cli")
++
++    assert excinfo.value.errno == errno.ENOENT

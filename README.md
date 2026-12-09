@@ -27,7 +27,7 @@ That is the only thing this repository tries to do well.
 | `problem.md` | The bug as a user would report it — symptom only |
 | `base_commit` | The commit immediately before the real fix landed |
 | `gold.patch` | The maintainers' actual fix (reference, never the grading key) |
-| `test.patch` | The tests that shipped with that fix. click-2940 and click-3484 also carry one supplementary regression test each (see below); the untouched upstream version is `test.upstream.patch` |
+| `test.patch` | The tests that shipped with that fix. click-2940, click-3152, click-3484, click-3818 and click-3865 also carry supplementary regression tests (see below); the untouched upstream version is `test.upstream.patch` |
 | `fail_to_pass` | Tests that fail before the fix and pass after — *did you fix it?* |
 | `pass_to_pass` | Tests that pass both before and after — *did you break anything?* |
 
@@ -125,11 +125,11 @@ no observable test outcome and were discarded.
 
 | Task | Fix size | F2P | P2P | Haiku 4.5 | Sonnet 5 |
 |---|---|---:|---:|---|---|
-| [click-2940](https://github.com/pallets/click/pull/2940) | +8/-9 | 3 | 14 | ◐ 2/3 ⚠️ | ◐ 2/3 ⚠️ |
+| [click-2940](https://github.com/pallets/click/pull/2940) | +8/-9 | 3 | 16 | ◐ 2/3 ⚠️ | ◐ 2/3 ⚠️ |
 | [click-3004](https://github.com/pallets/click/pull/3004) | +2/-0 | 5 | 295 | ✅ 3/3 | ◐ 2/3 ⚠️ |
 | [click-3013](https://github.com/pallets/click/pull/3013) | +2/-0 | 1 | 51 | ✅ 3/3 | ✅ 3/3 |
 | [click-3021](https://github.com/pallets/click/pull/3021) | +12/-6 | 1 | 142 | ❌ 0/3 | ❌ 0/3 |
-| [click-3152](https://github.com/pallets/click/pull/3152) | +6/-3 | 2 | 535 | ✅ 3/3 | ✅ 3/3 |
+| [click-3152](https://github.com/pallets/click/pull/3152) | +6/-3 | 2 | 538 | ✅ 3/3 | ◐ 2/3 ⚠️ |
 | [click-3208](https://github.com/pallets/click/pull/3208) | +5/-1 | 3 | 20 | ◐ 2/3 | ✅ 3/3 |
 | [click-3225](https://github.com/pallets/click/pull/3225) | +20/-6 | 7 | 577 | ❌ 0/3 ⚠️ | ❌ 0/3 |
 | [click-3299](https://github.com/pallets/click/pull/3299) | +1/-1 | 1 | 551 | ✅ 3/3 | ✅ 3/3 |
@@ -138,14 +138,14 @@ no observable test outcome and were discarded.
 | [click-3509](https://github.com/pallets/click/pull/3509) | +3/-2 | 6 | 724 | ✅ 3/3 | ✅ 3/3 |
 | [click-3678](https://github.com/pallets/click/pull/3678) | +44/-2 | 10 | 766 | ❌ 0/3 | ❌ 0/3 |
 | [click-3805](https://github.com/pallets/click/pull/3805) | +9/-0 | 3 | 7 | ✅ 3/3 | ✅ 3/3 |
-| [click-3818](https://github.com/pallets/click/pull/3818) | +52/-24 | 5 | 3 | ❌ 0/3 | ❌ 0/3 |
-| [click-3865](https://github.com/pallets/click/pull/3865) | +20/-32 | 6 | 30 | ❌ 0/3 ⚠️ | ❌ 0/3 ⚠️ |
+| [click-3818](https://github.com/pallets/click/pull/3818) | +52/-24 | 5 | 6 | ❌ 0/3 | ❌ 0/3 |
+| [click-3865](https://github.com/pallets/click/pull/3865) | +20/-32 | 6 | 33 | ❌ 0/3 ⚠️ | ❌ 0/3 ⚠️ |
 | [click-3884](https://github.com/pallets/click/pull/3884) | +13/-10 | 9 | 667 | ❌ 0/3 | ✅ 3/3 |
 
 ✅ solved in every trial · ◐ solved in some trials · ❌ never solved · ⚠️ broke existing tests in at least one trial
 
 **Haiku 4.5** — 56% of 48 attempts resolved · 7 tasks always, 3 sometimes, 6 never · 6 attempts broke existing tests · median 149s
-**Sonnet 5** — 65% of 48 attempts resolved · 9 tasks always, 2 sometimes, 5 never · 5 attempts broke existing tests · median 88s
+**Sonnet 5** — 62% of 48 attempts resolved · 8 tasks always, 3 sometimes, 5 never · 6 attempts broke existing tests · median 88s
 
 *Of 96 graded runs, 2 edited `tests/` (reverted before grading) and 1 ran a command the screen flagged as reaching for the network (egress was blocked; the attempt failed).*
 
@@ -216,9 +216,14 @@ MD Rashed Al Amin — [github.com/Rashed-AlAmin](https://github.com/Rashed-AlAmi
 
 ## Test-strength audit (taskvet)
 
-An external audit with [taskvet](https://github.com/suvvvv/taskvet) (Suvarna Sanapathi) planted bugs in the reference fixes and found two tasks where an attempt passed every upstream test but still broke behaviour the fix is meant to preserve. Each now has one supplementary test, added to `test.patch` and run as pass-to-pass; all other tasks are unchanged.
+An external audit with [taskvet](https://github.com/suvvvv/taskvet) (Suvarna Sanapathi) planted bugs in the reference fixes and found tasks where a wrong solution still passed every upstream test. Each task below now carries supplementary tests, added to `test.patch` and run as pass-to-pass; the untouched upstream patch is kept as `test.upstream.patch`. Tasks not listed are unchanged.
 
-- **click-2940** — a prompt that runs out of input must print `Aborted!`. Two attempts let `StopIteration` escape; exit code 1 hid it.
+- **click-2940** — a prompt that runs out of input must print `Aborted!` (two attempts let `StopIteration` escape; exit code 1 hid it), and a prompt answer typed with `\r\n` must come back without it.
+- **click-3152** — a non-flag option with a default must refuse a bare `--name`, and one without a default must accept it. One attempt dropped `or self.default is UNSET` and passed all upstream tests.
 - **click-3484** — when a later same-name option wins from an environment value, the parameter source must be `ENVIRONMENT`. One attempt left `DEFAULT`.
+- **click-3818** — `ctx.exit(n)` returns `n` without standalone mode; a broken pipe ends the command with exit code 1 and wrapped streams; other `OSError` values still propagate.
+- **click-3865** — a leading `\b` no-rewrap marker is ignored in the short help.
 
-The saved diffs were regraded with `scripts/regrade.py` (no new model calls): three attempts flipped from resolved to failed (Haiku 4.5 on 2940 and 3484, Sonnet 5 on 2940); the previous verdict is kept in each result's `previous_verdict`. click-3152 (one attempt drops `or self.default is UNSET`, undocumented behaviour) was left as is.
+The saved diffs were regraded with `scripts/regrade.py` (no new model calls): four attempts flipped from resolved to failed (Haiku 4.5 on 2940 and 3484, Sonnet 5 on 2940 and 3152); the previous verdict is kept in each result's `previous_verdict`.
+
+taskvet still reports a few warnings that no test can fix: code the fix only restructures (3484, 3818, 3865), a boundary where both sides give the same result (3865), and the `stacklevel` of two warnings (3678).

@@ -1,5 +1,5 @@
 diff --git a/tests/test_options.py b/tests/test_options.py
-index 359d037..f198d10 100644
+index 359d037..e3c055c 100644
 --- a/tests/test_options.py
 +++ b/tests/test_options.py
 @@ -15,6 +15,7 @@ import click
@@ -10,7 +10,7 @@ index 359d037..f198d10 100644
  
  
  def test_prefixes(runner):
-@@ -2275,3 +2276,46 @@ def test_custom_type_frozenset_flag_value(runner):
+@@ -2275,3 +2276,70 @@ def test_custom_type_frozenset_flag_value(runner):
      result = runner.invoke(rcli, ["--without-scm-ignore-files"])
      assert result.stdout == "frozenset()"
      assert result.exit_code == 0
@@ -57,3 +57,27 @@ index 359d037..f198d10 100644
 +    result = runner.invoke(cmd, args)
 +    assert result.exit_code == 0
 +    assert result.output == expect_output
++
++
++@pytest.mark.parametrize(
++    ("kwargs", "exit_code", "output"),
++    [
++        ({"default": "x"}, 2, "Error: Option '--name' requires an argument.\n"),
++        ({}, 0, "None\n"),
++        ({"flag_value": "F", "default": "x"}, 0, "'F'\n"),
++    ],
++    ids=["default-needs-value", "no-default-bare-ok", "flag-value-bare-ok"],
++)
++def test_non_flag_option_bare_use(runner, kwargs, exit_code, output):
++    """Supplementary (swe-task-bench): for ``is_flag=False``, giving the
++    option without a value is allowed only when there is no default or a
++    ``flag_value`` was set."""
++
++    @click.command()
++    @click.option("--name", is_flag=False, **kwargs)
++    def cli(name):
++        click.echo(repr(name))
++
++    result = runner.invoke(cli, ["--name"])
++    assert result.exit_code == exit_code
++    assert result.output.endswith(output)

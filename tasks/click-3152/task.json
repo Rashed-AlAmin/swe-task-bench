@@ -548,9 +548,12 @@
     "tests/test_options.py::test_type_from_flag_value",
     "tests/test_options.py::test_unknown_options[--foo]",
     "tests/test_options.py::test_unknown_options[-f]",
-    "tests/test_options.py::test_winstyle_options"
+    "tests/test_options.py::test_winstyle_options",
+    "tests/test_options.py::test_non_flag_option_bare_use[default-needs-value]",
+    "tests/test_options.py::test_non_flag_option_bare_use[no-default-bare-ok]",
+    "tests/test_options.py::test_non_flag_option_bare_use[flag-value-bare-ok]"
   ],
   "broken_after_gold": [],
   "n_f2p": 2,
-  "n_p2p": 535
+  "n_p2p": 538
 }

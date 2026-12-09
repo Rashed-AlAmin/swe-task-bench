@@ -47,9 +47,12 @@
     "tests/test_utils/test_make_default_short_help.py::test_make_default_short_help[no-wrap mark-text shorter than the suffix]",
     "tests/test_utils/test_make_default_short_help.py::test_make_default_short_help[no-wrap mark-truncate]",
     "tests/test_utils/test_make_default_short_help.py::test_make_default_short_help[no-wrap mark-width below the suffix]",
-    "tests/test_utils/test_make_default_short_help.py::test_make_default_short_help[no-wrap mark-width fits the suffix only]"
+    "tests/test_utils/test_make_default_short_help.py::test_make_default_short_help[no-wrap mark-width fits the suffix only]",
+    "tests/test_utils/test_make_default_short_help.py::test_make_default_short_help_ignores_no_rewrap_marker[marker, then text]",
+    "tests/test_utils/test_make_default_short_help.py::test_make_default_short_help_ignores_no_rewrap_marker[marker only]",
+    "tests/test_utils/test_make_default_short_help.py::test_make_default_short_help_ignores_no_rewrap_marker[marker, then paragraph]"
   ],
   "broken_after_gold": [],
   "n_f2p": 6,
-  "n_p2p": 30
+  "n_p2p": 33
 }
