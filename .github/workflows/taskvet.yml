@@ -1,0 +1,27 @@
+name: taskvet
+on:
+  pull_request:
+    paths:
+      - "tasks/**"
+      - ".github/workflows/taskvet.yml"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+      # The tasks take their code from a click clone in repo/, at each task's base_commit
+      - uses: actions/checkout@v4
+        with:
+          repository: pallets/click
+          path: repo
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - uses: suvvvv/taskvet@v0.15.0
+        with:
+          tasks: tasks/click-*
